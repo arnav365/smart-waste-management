@@ -34,7 +34,9 @@ app.use(
       if (!origin || allowedOrigins.includes(normalizedOrigin)) {
         return callback(null, true);
       }
-      return callback(new Error(`CORS blocked request from origin: ${origin}`));
+      const corsError = new Error(`CORS blocked request from origin: ${origin}`);
+      corsError.status = 403;
+      return callback(corsError);
     },
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],

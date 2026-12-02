@@ -605,6 +605,29 @@ describe('AI Waste Image Classification (Week 7.1)', () => {
       expect(result.dbCategory).toBe('Organic Waste');
       expect(result.model).toBe('gemini-flash-latest');
     });
+
+    it('should fail fast without retrying fallback models or leaking API key on HTTP 400 location error', async () => {
+      const secretKey = 'test-gemini-secret-key-99999';
+      const fetchMock = vi.fn().mockResolvedValue({
+        ok: false,
+        status: 400,
+        text: async () => JSON.stringify({
+          error: { code: 400, message: 'User location is not supported for the API use.', status: 'FAILED_PRECONDITION' }
+        })
+      });
+      globalThis.fetch = fetchMock;
+
+      const provider = new GeminiProvider(secretKey, 'gemini-3-flash-preview');
+      await expect(
+        provider.classifyImage({
+          buffer: VALID_JPEG_BUFFER,
+          mimeType: 'image/jpeg',
+          timeoutMs: 5000
+        })
+      ).rejects.toThrow(/User location is not supported for the API use/);
+
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('Week 7.2 Smart Category Suggestions & Alternatives', () => {
