@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: smartwaste-api
+    runtime: node
+    rootDir: server
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: AI_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3-flash-preview
+      - key: AI_TIMEOUT_MS
+        value: "20000"
+      - key: AI_MAX_IMAGE_SIZE_MB
+        value: "5"
+      - key: DUPLICATE_RADIUS_METERS
+        value: "250"
+      - key: DUPLICATE_WINDOW_DAYS
+        value: "14"
